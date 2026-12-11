@@ -13,7 +13,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: bash gradlew assembleRelease
-        working-directory: RawFrame
+        working-directory: Cameraap
       - uses: actions/upload-artifact@v4
         with:
           name: RawFrame-apk
