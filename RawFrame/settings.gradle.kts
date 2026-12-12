@@ -11,5 +11,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "RawFrame"
+rootProject.name = "Camerapp"
 include(":app")
