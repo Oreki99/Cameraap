@@ -689,7 +689,10 @@ class MainActivity : Activity(), CameraEngine.Listener, VideoEngine.Listener, Su
 
     private fun toggleRecording() {
         val l = lens ?: return
-        if (recording) return video.stopRecording()
+        if (recording) {
+    video.stopRecording()
+    return
+        }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 2)
             return toast("Allow the microphone for sound; tap record again")
