@@ -8,6 +8,8 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -17,9 +19,8 @@ jobs:
         run: |
           gradlew_path=$(find . -name gradlew -not -path "./.git/*" | head -n 1)
           if [ -z "$gradlew_path" ]; then
-            echo "::error::gradlew not found. Repo contents:"; ls -R | head -50; exit 1
+            echo "::error::gradlew not found"; ls -R | head -50; exit 1
           fi
-          echo "Found $gradlew_path"
           echo "PROJECT_DIR=$(dirname "$gradlew_path")" >> "$GITHUB_ENV"
 
       - name: Set up JDK 17
@@ -35,16 +36,28 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --stacktrace
+          for i in 1 2 3; do
+            ./gradlew assembleRelease --stacktrace && exit 0
+            echo "Attempt $i failed, retrying in 30s..."
+            sleep 30
+          done
+          exit 1
 
       - name: Collect APK
         run: |
           mkdir -p dist
           cp "$PROJECT_DIR/app/build/outputs/apk/release/app-release.apk" "dist/RawFrame-${GITHUB_SHA::7}.apk"
 
-      - name: Upload APK
+      - name: Upload APK (zipped artifact)
         uses: actions/upload-artifact@v4
         with:
           name: RawFrame-apk
           path: dist/*.apk
           if-no-files-found: error
+
+      - name: Publish release (direct APK download)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: RawFrame build ${{ github.run_number }}
+          files: dist/*.apk
